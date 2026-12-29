@@ -3,7 +3,8 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-const UPSTREAM_REPOSITORY = "TedLin1993/all-set-tw";
+const UPSTREAM_REPOSITORY = "vinson0211/all-set-tw-share";
+const ORIGINAL_REPOSITORY = "TedLin1993/all-set-tw";
 const UPSTREAM_BRANCH = "main";
 const UPSTREAM_URL = `https://github.com/${UPSTREAM_REPOSITORY}.git`;
 
@@ -70,7 +71,7 @@ function resolveUpstreamCommit(directory, upstreamUrl) {
 export function getBuildInfo(directory, upstreamUrl = UPSTREAM_URL) {
   const origin = optionalGit(directory, "remote", "get-url", "origin");
   const isUpstream =
-    /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)TedLin1993\/all-set-tw(?:\.git)?\/?$/i.test(
+    /^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)vinson0211\/all-set-tw-share(?:\.git)?\/?$/i.test(
       origin,
     );
   const recordedMessage = optionalGit(
@@ -107,6 +108,7 @@ export function getBuildInfo(directory, upstreamUrl = UPSTREAM_URL) {
 
   return {
     repository: UPSTREAM_REPOSITORY,
+    originalRepository: ORIGINAL_REPOSITORY,
     commit: commit || "未知",
     branch: UPSTREAM_BRANCH,
     builtAt: new Date().toISOString(),

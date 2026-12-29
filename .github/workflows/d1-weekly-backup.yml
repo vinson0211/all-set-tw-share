@@ -24,17 +24,34 @@ jobs:
       WRANGLER_WRITE_LOGS: "false"
       FORCE_COLOR: "0"
     steps:
+      - name: Check Cloudflare credentials
+        id: credentials
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -z "${CLOUDFLARE_API_TOKEN}" ] || [ -z "${CLOUDFLARE_ACCOUNT_ID}" ]; then
+            echo "尚未設定 CLOUDFLARE_API_TOKEN 或 CLOUDFLARE_ACCOUNT_ID，本次每週備份已略過。"
+            echo "若要啟用備份，請到 repository 的 Settings → Secrets and variables → Actions 新增這兩個 secret。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "已設定 Cloudflare 備份憑證，開始匯出 D1。"
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Checkout
+        if: steps.credentials.outputs.skip != 'true'
         uses: actions/checkout@v4
         with:
           persist-credentials: false
 
       - name: Setup Node 22
+        if: steps.credentials.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: "22"
 
       - name: Export D1 database
+        if: steps.credentials.outputs.skip != 'true'
         shell: bash
         env:
           # Hide Wrangler progress logs, including the one-hour signed download URL.
@@ -165,6 +182,7 @@ jobs:
           echo "Export verified: $(wc -c < "$OUT_SQL") bytes"
 
       - name: Compress
+        if: steps.credentials.outputs.skip != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -178,6 +196,7 @@ jobs:
           ls -l "$WORK"
 
       - name: Upload artifact
+        if: steps.credentials.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: all-set-tw-d1-backup

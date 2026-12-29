@@ -32,7 +32,7 @@
 
   const queryClient = useQueryClient();
   const donateUrl = "https://tedlin1993.github.io/all-set-tw/sponsor/";
-  const repositoryUrl = `https://github.com/${__BUILD_INFO__.repository}`;
+  const repositoryUrl = `https://github.com/${__BUILD_INFO__.originalRepository}`;
   const pageSize = 5;
   let visibleCount = $state(pageSize);
   const newVersion = $derived(

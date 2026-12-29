@@ -1,8 +1,9 @@
 // `npm run build` 的入口。
 //
 // Deploy to Cloudflare 建立的 repository 不會自動取得新版本。在 Workers Builds 中，
-// 本 script 會先把建置目錄換成官方 main 的最新版本，再執行該版本的 `build:app`；
+// 本 script 會先把建置目錄換成分享版 main 的最新版本，再執行該版本的 `build:app`；
 // 使用者只要在 Cloudflare 重新部署即可更新，GitHub repository 本身不會被修改。
+// 更新來源是分享版，不是原作者 TedLin1993/all-set-tw。
 //
 // 舊版部署可在 Build command 以 curl 下載本檔執行，因此只能使用 Node 內建模組，
 // 並以目前工作目錄作為 repository 根目錄。舊的入口會呼叫新版的 `build:app`，
@@ -12,7 +13,7 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const UPSTREAM_URL = "https://github.com/TedLin1993/all-set-tw.git";
+const UPSTREAM_URL = "https://github.com/vinson0211/all-set-tw-share.git";
 const UPSTREAM_BRANCH = "main";
 const WRANGLER_CONFIG = "wrangler.toml";
 // 告訴前端（scripts/build-info.mjs）此部署如何更新：cloudflare 代表重新部署即取得
@@ -33,7 +34,7 @@ const SECTION_LINE = /^\s*\[\[?\s*([^\]]+?)\s*\]\]?\s*(?:#.*)?$/;
 const ENTRY_LINE = /^\s*([A-Za-z0-9_-]+)\s*=\s*(.*)$/;
 
 export function shouldUseLatestUpstream(directory, environment = process.env) {
-  // Cloudflare 建立的 repository 沒有 .github/workflows。有的話代表官方 repository、
+  // Cloudflare 建立的 repository 沒有 .github/workflows。有的話代表分享版 repository、
   // fork 或已安裝同步 workflow，由 repository 自己管理版本，照舊建置目前檔案。
   return (
     environment.WORKERS_CI === "1" &&
@@ -157,12 +158,12 @@ export function main(
   if (shouldUseLatestUpstream(directory, environment)) {
     if (hasCommitsAfterImport(directory)) {
       console.warn(
-        "[build] 部署 repository 在首次部署後有新的 commit。沒有 .github/workflows 時一律使用官方最新版本建置，repository 內的程式碼修改不會生效；要自行修改程式碼，請先安裝同步 workflow（docs/005-deployment.md）。",
+        "[build] 部署 repository 在首次部署後有新的 commit。沒有 .github/workflows 時一律使用分享版最新版本建置，repository 內的程式碼修改不會生效；要自行修改程式碼，請先安裝同步 workflow（docs/005-deployment.md）。",
       );
     }
-    console.log(`[build] 取得官方最新版本（${UPSTREAM_BRANCH}）...`);
+    console.log(`[build] 取得分享版最新版本（${UPSTREAM_BRANCH}）...`);
     const commit = switchToLatestUpstream(directory, upstreamUrl);
-    console.log(`[build] 使用官方版本 ${commit.slice(0, 12)} 建置。`);
+    console.log(`[build] 使用分享版 ${commit.slice(0, 12)} 建置。`);
     npm("ci");
     buildEnvironment[UPDATE_METHOD_VARIABLE] = "cloudflare";
   } else if (environment.WORKERS_CI === "1") {

@@ -258,7 +258,8 @@ test("獨立部署辨識匯入與同步版本，自行新增 commit 後顯示未
       buildCheckout,
     ]);
     const imported = getBuildInfo(buildCheckout, upstream.bare);
-    assert.equal(imported.repository, "TedLin1993/all-set-tw");
+    assert.equal(imported.repository, "vinson0211/all-set-tw-share");
+    assert.equal(imported.originalRepository, "TedLin1993/all-set-tw");
     assert.equal(imported.commit, upstream.firstCommit);
     assert.equal(imported.branch, "main");
     assert.ok(Number.isFinite(Date.parse(imported.builtAt)));
@@ -309,5 +310,29 @@ test("獨立部署辨識匯入與同步版本，自行新增 commit 後顯示未
       getBuildInfo(customizedCheckout, upstream.bare).commit,
       "未知",
     );
+  });
+});
+
+test("分享版 repository 不同步自己", () => {
+  withTemporaryRepository((root) => {
+    const worktree = path.join(root, "share");
+    initializeRepository(worktree);
+    write(worktree, "app.txt", "share\n");
+    commitAll(worktree, "share");
+    git(
+      worktree,
+      "remote",
+      "add",
+      "origin",
+      "https://github.com/vinson0211/all-set-tw-share.git",
+    );
+
+    const result = run(process.execPath, [scriptPath], {
+      cwd: worktree,
+      allowFailure: true,
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /分享版 repository 不需要同步自己/);
+    assert.equal(git(worktree, "rev-parse", "HEAD").length, 40);
   });
 });

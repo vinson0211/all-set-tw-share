@@ -2,6 +2,8 @@
 
 首次部署請從 [README 的免費部署步驟](../README.md#免費部署)開始。已有站台可直接看[版本更新](#版本更新)、[Access 驗證失敗](#access-驗證失敗)、[本機開發](#本機開發)或[從較早版本升級](#從較早版本升級)。
 
+分享版的一鍵部署與後續更新都從 `vinson0211/all-set-tw-share` 的 `main` 取得程式。這個 repository 必須公開，Cloudflare 與部署副本才能讀取；維持私人時，一鍵部署與取得更新都會失敗。原作者專案仍是 [TedLin1993/all-set-tw](https://github.com/TedLin1993/all-set-tw)，授權與出處見 README 與 LICENSE。
+
 ## 一鍵部署細節
 
 ### 1. 選擇加密金鑰
@@ -144,13 +146,13 @@ iPhone 主畫面的小工具以 [Scriptable](https://apps.apple.com/app/scriptab
 
 ## 版本更新
 
-一般部署只要在 Cloudflare 重新部署（Retry build）即可取得官方最新版本，GitHub repository 不需要任何變更。想每天自動更新，或修改過程式碼、需要保留修改的部署，可改用[同步 workflow](#同步-workflow選用)。
+一般部署只要在 Cloudflare 重新部署（Retry build）即可取得分享版最新版本，GitHub repository 不需要任何變更。想每天自動更新，或修改過程式碼、需要保留修改的部署，可改用[同步 workflow](#同步-workflow選用)。
 
 ### 重新部署取得最新版本
 
 Build command `npm run build` 執行 `scripts/cloudflare-build.mjs`。在 Workers Builds（`WORKERS_CI=1`）中，且 repository 沒有 `.github/workflows` 時，會：
 
-1. 以 `git fetch --depth=1` 取得 `TedLin1993/all-set-tw` 的最新 `main`，並將這次 build 的 checkout 重設為該版本。只影響建置環境的暫存檔案，不會推送到部署 repository。
+1. 以 `git fetch --depth=1` 取得 `vinson0211/all-set-tw-share` 的最新 `main`，並將這次 build 的 checkout 重設為該版本。只影響建置環境的暫存檔案，不會推送到部署 repository。不會改去取得原作者 `TedLin1993/all-set-tw` 的版本。
 2. 保留部署 repository 的 Worker 名稱。部署時從該 Worker 的線上 bindings 取得 D1 與 Queue。
 3. 依新版的 lockfile 重新執行 `npm ci`，再執行新版的 `npm run build:app`。後續的 Deploy command `npm run deploy` 也使用新版檔案，並套用新版的 D1 migrations。
 
@@ -160,18 +162,18 @@ Build command `npm run build` 執行 `scripts/cloudflare-build.mjs`。在 Worker
 
 首次一鍵部署可能無法重試。若所有建置都無法重試或紀錄已過期，可用 GitHub 網頁編輯部署 repository 的 README，將小修改提交到正式分支，觸發新的建置。若設過 Build watch paths，請選擇包含在監看範圍內的檔案。
 
-取得官方版本失敗時 build 直接失敗，網站維持目前版本。Retry build 會重建同一個 commit，但 build 時仍會重新取得最新版本。
+取得分享版失敗時 build 直接失敗，網站維持目前版本。Retry build 會重建同一個 commit，但 build 時仍會重新取得最新版本。分享版 repository 必須公開，這次 fetch 才會成功。
 
 因此沒有安裝同步 workflow 時，部署 repository 只提供首次部署與 `wrangler.toml` 的部署設定，直接修改程式碼不會生效。repository 在首次部署後有新的 commit 時，build log 會提醒這件事。
 
 下列情況使用 repository 目前的檔案建置，不切換版本：
 
 - 本機或 GitHub Actions 等非 Workers Builds 環境。
-- repository 有 `.github/workflows`：官方 repository、fork，或已安裝同步 workflow 的部署，由 repository 自己管理版本。
+- repository 有 `.github/workflows`：分享版 repository、fork，或已安裝同步 workflow 的部署，由 repository 自己管理版本。
 
 ### 同步 workflow（選用）
 
-Deploy to Cloudflare 建立的新 repository 不會包含本專案的 `.github/workflows`，需要一次性安裝同步 workflow。安裝後由 workflow 每天將上游合併至部署 repository，build 不會再另外取得官方版本。
+Deploy to Cloudflare 建立的新 repository 不會包含本專案的 `.github/workflows`，需要一次性安裝同步 workflow。安裝後由 workflow 每天將分享版合併至部署 repository，build 不會再另外取得分享版。分享版 repository 自己不會同步自己。
 
 要自行修改程式碼時，請先安裝並執行一次同步 workflow，再開始修改。首次同步的安全檢查會拒絕首次部署後已改過程式碼的 repository，避免覆蓋修改；之後的同步以三方合併保留修改。
 
@@ -200,7 +202,7 @@ git push
 
 workflow 會：
 
-1. 取得 `TedLin1993/all-set-tw` 的最新 `main`。
+1. 取得 `vinson0211/all-set-tw-share` 的最新 `main`。
 2. 以前次同步版本為基準進行三方合併。
 3. 保留部署 repository 自己的 `.github/workflows`。
 4. 有新版本時推送至 `main`，由 Workers Builds 重新部署。
@@ -221,6 +223,8 @@ workflow 會：
 
 ## 發布版本與更新紀錄
 
+分享版的更新檢查只讀取 `vinson0211/all-set-tw-share` 的版本清單。原作者之後發布的版本不會被當成這份分享版的新版。
+
 版本從 `v1.0.0` 開始。維護者依使用者可見的改動決定發版時間與版號：相容的修正遞增 patch、新功能遞增 minor、不相容變更遞增 major。
 
 1. 在根目錄 `releases.json` 的陣列最前方加入一筆紀錄，填入版號（例如 `1.0.1`）、發布日期（`YYYY-MM-DD`）與一至三條正體中文更新摘要。若改動來自社群 PR，在對應摘要的句號前加上「（感謝 @帳號 的貢獻）」，填入 PR 作者的 GitHub 帳號。保留所有歷史紀錄供前端查閱。
@@ -236,18 +240,22 @@ workflow 只在官方 repository 建立 Release，已發布的版號會略過。
 
 ## 組建版本資訊
 
-桌面導覽與手機「更多」頁的「更新紀錄」可查閱所有版本的改動，有較新版時會顯示新版版號。「關於」頁顯示目前版本、`TedLin1993/all-set-tw` 的上游 Commit、追蹤分支 `main` 與本次部署的台灣組建時間（`Asia/Taipei`，UTC+8），並可一次複製診斷資訊。
+桌面導覽與手機「更多」頁的「更新紀錄」可查閱所有版本的改動，有較新版時會顯示新版版號。更新檢查讀取分享版 `vinson0211/all-set-tw-share` 的 `releases.json`，不會把原作者 `TedLin1993/all-set-tw` 的新版當成分享版更新。「關於」頁顯示目前版本、分享版 Commit、追蹤分支 `main` 與本次部署的台灣組建時間（`Asia/Taipei`，UTC+8），並可一次複製診斷資訊；診斷資訊同時保留原作者專案出處。
 `scripts/build-info.mjs` 在 Vite 組建時辨識採用的上游版本，再由 `apps/web/vite.config.ts` 寫入前端產物，並同步輸出 `version.json` 供前端在切回前景或切頁時自動偵測已部署的新版本並重載。
 
-- 官方 repository 的 checkout 使用 `HEAD` 作為上游 Commit。
-- 重新部署時 build 已切換到官方 commit，`HEAD` 位於上游歷史，直接使用該 Commit。
+- 分享版 repository 的 checkout 使用 `HEAD` 作為分享版 Commit。
+- 重新部署時 build 已切換到分享版 commit，`HEAD` 位於分享版歷史，直接使用該 Commit。
 - 安裝同步 workflow 的部署只採用目前 `HEAD` 中更新器寫入的 `Taiwan-Fin-Hub-Upstream` 紀錄。
-- 沒有紀錄的 fork／首次一鍵部署會在暫存 Git repository 取得官方 `main`；`HEAD` 本身位於上游歷史時使用該 Commit，沒有 parent 的首次匯入則以目前原始碼快照比對版本，忽略部署流程未複製的 `.github/workflows`。
+- 沒有紀錄的 fork／首次一鍵部署會在暫存 Git repository 取得分享版 `main`；`HEAD` 本身位於分享版歷史時使用該 Commit，沒有 parent 的首次匯入則以目前原始碼快照比對版本，忽略部署流程未複製的 `.github/workflows`。
 - 使用者在同步後自行新增 commit 時，Commit 顯示「未知」；完整與淺層 checkout 採用相同規則，不沿用先前的同步紀錄、共同祖先或初始快照。
 
-`updateMethod` 讀取 `cloudflare-build.mjs` 設定的 `TAIWAN_FIN_HUB_UPDATE_METHOD`：切換到官方版本建置時為 `cloudflare`，repository 有 `.github/workflows` 時為 `repository`，本機建置為 `null`。前端依此決定「更新紀錄」顯示的更新方式。
+`updateMethod` 讀取 `cloudflare-build.mjs` 設定的 `TAIWAN_FIN_HUB_UPDATE_METHOD`：切換到分享版建置時為 `cloudflare`，repository 有 `.github/workflows` 時為 `repository`，本機建置為 `null`。前端依此決定「更新紀錄」顯示的更新方式。
 
-版本比對只讀取上游，不變更部署 repository。首次辨識需要連線 GitHub；無法辨識時 Commit 顯示「未知」。
+版本比對只讀取分享版，不變更部署 repository。首次辨識需要連線 GitHub，且分享版 repository 必須公開；無法辨識時 Commit 顯示「未知」。
+
+## 每週備份
+
+`.github/workflows/d1-weekly-backup.yml` 會在每週排程匯出 D1。若 repository 沒有設定 `CLOUDFLARE_API_TOKEN` 或 `CLOUDFLARE_ACCOUNT_ID`，workflow 會略過備份並在 log 說明原因，不會讓排程失敗。兩個 secret 都設定後，備份行為與先前相同。
 本機 Vite dev server 的時間代表啟動時刻，正式組建則代表該次 Vite build 的時間；重新部署既有產物不會改變時間。
 
 在 GitHub 建立「問題回報」Issue 前，請先從桌面「設定 → 關於」或手機「更多 → 關於」點選「複製診斷資訊」，
@@ -321,10 +329,10 @@ XDG_CONFIG_HOME=.wrangler-config node scripts/deploy-with-vapid.mjs \
 較早的部署 repository 沒有 `cloudflare-build.mjs`，Retry build 只會重建原本的版本。在 Worker 的 **Settings → Builds** 將 **Build command** 改為下方指令並儲存，再 Retry build；之後保留這個 Build command，**Deploy command** 維持 `npm run deploy`。已安裝同步 workflow 的部署不需要切換。
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/TedLin1993/all-set-tw/main/scripts/cloudflare-build.mjs -o /tmp/cloudflare-build.mjs && node /tmp/cloudflare-build.mjs
+curl -fsSL https://raw.githubusercontent.com/vinson0211/all-set-tw-share/main/scripts/cloudflare-build.mjs -o /tmp/cloudflare-build.mjs && node /tmp/cloudflare-build.mjs
 ```
 
-這個指令下載官方 `main` 的同一個 script 執行，行為與 `npm run build` 相同。
+這個指令下載分享版 `main` 的同一個 script 執行，行為與 `npm run build` 相同。分享版 repository 必須公開，這個下載才會成功。
 
 ### Access 驗證值仍是暫填值
 

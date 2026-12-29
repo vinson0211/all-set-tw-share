@@ -72,7 +72,45 @@ function commitAll(directory, message) {
   return git(directory, "rev-parse", "HEAD");
 }
 
-test("換成官方新版時沿用部署的 Worker、D1 與 Queue，避免連到空的資料庫", () => {
+test("預設更新來源是分享版，不是原作者 repository", () => {
+  const buildScript = readFileSync(
+    new URL("./cloudflare-build.mjs", import.meta.url),
+    "utf8",
+  );
+  const syncScript = readFileSync(
+    new URL("./sync-upstream.mjs", import.meta.url),
+    "utf8",
+  );
+  const buildInfo = readFileSync(
+    new URL("./build-info.mjs", import.meta.url),
+    "utf8",
+  );
+  for (const source of [buildScript, syncScript, buildInfo]) {
+    assert.match(source, /vinson0211\/all-set-tw-share/);
+    assert.doesNotMatch(
+      source,
+      /github\.com\/TedLin1993\/all-set-tw|TedLin1993\/all-set-tw\.git/,
+    );
+  }
+  assert.match(buildInfo, /ORIGINAL_REPOSITORY = "TedLin1993\/all-set-tw"/);
+  for (const workflow of [
+    "../.github/workflows/sync-upstream.yml",
+    "../deploy/github/sync-upstream.yml",
+  ]) {
+    const source = readFileSync(new URL(workflow, import.meta.url), "utf8");
+    assert.match(
+      source,
+      /raw\.githubusercontent\.com\/vinson0211\/all-set-tw-share\/main\/scripts\/sync-upstream\.mjs/,
+    );
+    assert.match(
+      source,
+      /github\.repository != 'vinson0211\/all-set-tw-share'/,
+    );
+    assert.doesNotMatch(source, /TedLin1993\/all-set-tw/);
+  }
+});
+
+test("換成分享版新版時沿用部署的 Worker、D1 與 Queue，避免連到空的資料庫", () => {
   const newerUpstream = upstreamConfig.replace(
     "[[durable_objects.bindings]]",
     '[[d1_databases]]\nbinding = "ARCHIVE"\ndatabase_name = "archive"\n\n[[durable_objects.bindings]]',
@@ -100,7 +138,7 @@ test("換成官方新版時沿用部署的 Worker、D1 與 Queue，避免連到�
   );
 });
 
-test("Workers Builds 以官方 main 最新版本建置，不修改部署 repository", () => {
+test("Workers Builds 以分享版 main 最新版本建置，不修改部署 repository", () => {
   const root = mkdtempSync(path.join(tmpdir(), "cloudflare-build-"));
   try {
     const upstream = path.join(root, "upstream");

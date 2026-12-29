@@ -6,7 +6,9 @@ import path from "node:path";
 
 const WORKFLOW_PREFIX = ".github/workflows/";
 const WORKFLOW_PATHSPEC = ".github/workflows";
-const DEFAULT_UPSTREAM_URL = "https://github.com/TedLin1993/all-set-tw.git";
+const DEFAULT_UPSTREAM_URL =
+  "https://github.com/vinson0211/all-set-tw-share.git";
+const SHARE_REPOSITORY = "vinson0211/all-set-tw-share";
 const UPSTREAM_TRAILER = "Taiwan-Fin-Hub-Upstream";
 
 class SyncError extends Error {}
@@ -344,6 +346,20 @@ function syncUpstream() {
   const upstreamRef = `${upstreamRemote}/${upstreamBranch}`;
 
   assertCleanWorkingTree();
+
+  const originUrl = runGit(["remote", "get-url", originRemote], {
+    allowedExitCodes: [0, 2],
+  });
+  if (
+    originUrl.status === 0 &&
+    new RegExp(
+      `(?:github\\.com[:/])${SHARE_REPOSITORY.replace("/", "\\/")}(?:\\.git)?/?$`,
+      "i",
+    ).test(originUrl.stdout.trim())
+  ) {
+    console.log("分享版 repository 不需要同步自己。");
+    return;
+  }
 
   const existingUpstream = runGit(["remote", "get-url", upstreamRemote], {
     allowedExitCodes: [0, 2],

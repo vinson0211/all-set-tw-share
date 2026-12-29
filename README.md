@@ -103,6 +103,8 @@ https://github.com/user-attachments/assets/efbbef1e-a80b-4727-935a-c5f7ac783a04
 
 ### 步驟二：按下部署按鈕
 
+一鍵部署與之後取得更新，都需要這個 GitHub repository 是公開的。repository 維持私人時，Cloudflare 無法讀取程式，重新部署也無法取得分享版更新。
+
 「部署」就是把程式安裝到你的 Cloudflare 帳號：
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/vinson0211/all-set-tw-share)

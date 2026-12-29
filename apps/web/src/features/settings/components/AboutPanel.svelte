@@ -31,7 +31,8 @@
   const diagnostics = [
     "不用記帳 ALL SET",
     `目前版本: v${currentVersion}`,
-    `原作者專案: ${buildInfo.repository}`,
+    `原作者專案: ${buildInfo.originalRepository}`,
+    `分享版來源: ${buildInfo.repository}`,
     `Commit: ${buildInfo.commit}`,
     `分支: ${buildInfo.branch}`,
     `版本時間: ${buildTime}`,
@@ -138,7 +139,7 @@
         aria-label="系統資訊"
         value={diagnostics}
         readonly
-        rows={7}
+        rows={8}
         class="mt-3 font-mono"
       />
     {/if}
