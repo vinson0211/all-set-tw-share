@@ -1,0 +1,183 @@
+<p align="center">
+  <img src="apps/web/public/icon-512x512.png" alt="不用記帳 Logo" width="160">
+</p>
+
+# 不用記帳
+
+**ALL SET — 自動同步銀行、信用卡、投資與電子發票的自架個人財務整合工具。**
+
+[![請我喝杯咖啡](images/sponsor.svg)](https://tedlin1993.github.io/all-set-tw/sponsor/)
+
+使用 Cloudflare 免費方案即可運作，無需自備伺服器（每日用量受免費額度限制）。更多圖文說明見[介紹頁](https://tedlin1993.github.io/all-set-tw/)。
+
+https://github.com/user-attachments/assets/efbbef1e-a80b-4727-935a-c5f7ac783a04
+
+## 目前介面
+
+| 桌面版總覽                                                                       | 手機版總覽                                                                             |
+| -------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| <img src="images/screenshots/01-dashboard.png" alt="桌面版總覽畫面" width="720"> | <img src="images/screenshots/02-overview-mobile.png" alt="手機版總覽畫面" width="260"> |
+
+<table>
+  <tr>
+    <th width="65%">活動明細</th>
+    <th width="35%">資產清冊</th>
+  </tr>
+  <tr>
+    <td rowspan="3"><img src="images/screenshots/06-activity-list.png" alt="依日期列出銀行、信用卡、投資與發票活動，含分類、帳戶與金額"></td>
+    <td><img src="images/screenshots/03-assets.png" alt="按金融機構查看帳戶餘額與投資持倉"></td>
+  </tr>
+  <tr>
+    <th>排程同步與 AI 自動分類</th>
+  </tr>
+  <tr>
+    <td><img src="images/screenshots/05-settings.png" alt="設定總覽顯示資料來源同步狀態、每日排程與 AI 分類結果"></td>
+  </tr>
+</table>
+
+以上畫面使用匿名 Demo 資料，點選圖片可放大查看。
+
+## 主要功能
+
+- **財務總覽**：一頁查看淨資產、歷史趨勢與本月收支。
+- **分頁**：全新安裝直接顯示資產與預算。需要分開記時，再按「新增分頁」並自己取名。
+- **預算與流向**：發薪前先分配，用水位看每一類還能花多少，用流向圖看錢從哪個帳戶轉到哪裡。需要時可以新增分頁，分開記不同的錢。
+- **資產整合**：集中查看存款、信用卡、貸款、投資與加密貨幣，也能手動記錄不動產、保險等資產。
+- **保單管理**：自行登錄保單，查看年繳合計、月份分佈、成員佔比與保障缺口；不計入淨資產。
+- **收支分析**：統整交易與發票紀錄，可查看分類統計與搜尋發票品項。
+- **發票配對**：自動配對電子發票與刷卡、轉帳交易，避免重複計算支出。
+- **自動分類**：透過 AI 或自訂規則將消費分類，也能手動調整。
+- **排程同步**：定時更新資料，查看每次新增的紀錄與資產變化。
+- **手機與推播**：可加入手機主畫面，接收同步結果、繳款與定存到期提醒。
+- **AI 助理**：透過 [MCP](docs/006-mcp.md) 讓 ChatGPT、Codex 等助理查詢財務資料、記錄現金收支、管理分類與觸發同步。
+
+## 支援資料來源
+
+| 資料來源                     | 支援內容                                                                             | 登入與驗證                              |
+| ---------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------- |
+| 電子發票載具                 | 發票・品項明細                                                                       | App 登入                                |
+| 集保 e 存摺                  | 持倉・投資交易・存款（[交割帳戶支援銀行](https://epassbook.tdcc.com.tw/zh/g1.aspx)） | App 登入；首次可能需要 OTP              |
+| 玉山銀行                     | 存款・信用卡                                                                         | 網銀登入                                |
+| 國泰世華銀行                 | 存款・信用卡・貸款                                                                   | 網銀登入；AI 自動辨識驗證碼；OTP 需人工 |
+| 永豐行動銀行                 | 存款・信用卡・貸款                                                                   | 網銀登入；AI 自動辨識驗證碼             |
+| 台新銀行                     | 存款・信用卡                                                                         | 網銀登入；AI 自動辨識驗證碼             |
+| 中國信託銀行                 | 存款・信用卡・貸款                                                                   | App API；App／Email 兩階段驗證          |
+| 王道銀行                     | 存款                                                                                 | App 登入；AI 自動辨識驗證碼             |
+| 華南銀行                     | 存款・信用卡                                                                         | 網銀登入；AI 自動辨識驗證碼             |
+| 新光銀行                     | 存款・信用卡                                                                         | App 登入                                |
+| 第一銀行                     | 存款・信用卡                                                                         | 網銀登入；AI 自動辨識驗證碼             |
+| 凱基銀行                     | 存款                                                                                 | 網銀登入；AI 自動辨識驗證碼             |
+| 兆豐銀行                     | 存款・信用卡・貸款                                                                   | App 登入；AI 自動辨識驗證碼             |
+| 將來銀行                     | 存款                                                                                 | 網銀登入；AI 自動辨識驗證碼             |
+| 樂天國際銀行                 | 存款・貸款                                                                           | 網銀登入；AI 自動辨識驗證碼             |
+| 台北富邦銀行                 | 存款・信用卡                                                                         | 網銀或信用卡會員登入；AI 自動辨識驗證碼 |
+| 遠東商銀                     | 存款・信用卡                                                                         | 網銀登入；AI 自動辨識驗證碼             |
+| 聯邦 New New Bank            | 存款・信用卡・貸款                                                                   | App API 登入                            |
+| Binance                      | 加密貨幣持倉                                                                         | 唯讀 API Key                            |
+| MAX 交易所                   | 加密貨幣持倉                                                                         | 唯讀 API Key                            |
+| 美國銀行通知信（Chase、M&T） | 存款餘額、收支、信用卡帳單（依通知信內容）                                           | 自己的 Google Apps Script               |
+| 彰化銀行                     | 存款・信用卡・貸款                                                                   | 網銀登入；AI 自動辨識驗證碼             |
+| 永豐金證券                   | 台股・美股持倉・損益・投資交易（含豐存股）                                           | 帳密登入；首次憑證可能需生日與 OTP      |
+
+「存款」含帳戶餘額與交易明細，「信用卡」含帳單與消費明細，「貸款」含餘額與還款條件；各銀行可取得的幣別與交易期間依其網銀或 App 提供的範圍而定。
+
+## 使用限制
+
+- 連接器依賴外部網頁、App API 與回應格式；資料來源改版後可能需要更新才能恢復同步。
+- 系統不會繞過圖形驗證碼、OTP、裝置驗證等互動式安全機制；需要人工處理時會停止同步並顯示提示。
+- 同步最多執行 10 分鐘；電子發票與集保包含 Queue 等待時間。停滯工作由排程恢復，也可在資料來源面板重試；逾時後需重新啟動同步。
+- 部分銀行自動登入可能中斷你正在使用的官方 App 或網銀工作階段。
+- 資料更新時間與完整性取決於外部服務，不應視為銀行、券商或財政部的即時正式對帳資料。
+- Binance、MAX 請建立**只開啟讀取權限**的 API Key；兩者透過 Cloudflare Browser Run 同步，與瀏覽器型銀行共用每日免費額度。
+
+## 免費部署
+
+不用寫程式，也不用買主機，照著四個步驟操作即可（建議用電腦設定，完成後手機也能看）。本專案使用的 Workers、D1、Queues、Workers AI 與 Browser Run 均提供免費額度，超過限額時相關功能會暫停至額度重置。
+
+### 步驟一：註冊兩個免費帳號
+
+- [Cloudflare](https://dash.cloudflare.com/sign-up)：用來放你的網站和資料。
+- [GitHub](https://github.com/signup)：用來放程式的副本。
+
+已經有帳號就直接登入。
+
+### 步驟二：按下部署按鈕
+
+「部署」就是把程式安裝到你的 Cloudflare 帳號：
+
+[![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/vinson0211/all-set-tw-share)
+
+第一次要讓 Cloudflare 連接 GitHub：點 **Git account**，選 **New GitHub connection**（下圖橘框），再照 GitHub 的畫面同意授權。
+
+上方如果出現 **Upgrade now!**，不用理它，免費方案就能用。
+
+<img src="images/deploy-github-connect.png" alt="Cloudflare 部署表單：展開 Git account 選單，選 New GitHub connection" width="500">
+
+### 步驟三：打開登入保護，再按 Deploy
+
+在同一頁開啟 **Protect with Cloudflare Access**，這一步讓網站只有你能打開，請不要略過：
+
+- **Scope** 改選 **All traffic**
+- **Authentication policy** 選 **Cloudflare account**
+- **Session duration** 是登入後多久要重新登入，可保留預設的 **24 hours**，想久一點可選 **7 days**
+
+選好會像這樣，再按 **Deploy**：
+
+<img src="images/deploy-access-on-create.png" alt="開啟登入保護，選擇 All traffic 與 Cloudflare account" width="500">
+
+### 步驟四：打開網站，加入你的銀行
+
+1. 部署約需幾分鐘。完成後先重新整理頁面，右上角才會出現 **Visit** 按鈕，按下去打開網站
+2. 到「設定 → 資料來源」，按「新增資料來源」加入銀行或電子發票
+3. 按同步，取得最新資料
+
+<img src="images/deploy-success.png" alt="Cloudflare 部署成功畫面與右上角的 Visit 按鈕" width="700">
+
+延長登入期限、登入排錯或更新版本，請參考[進階部署與更新](docs/005-deployment.md)。
+
+### 手機小工具
+
+iPhone 可用 [Scriptable](https://apps.apple.com/app/scriptable/id1405459188) 執行 `apps/web/public/all-set-widget.js`。第一次在 Scriptable 點這個程式時，請填自己的網站網址：
+
+1. 打開部署完成後的網站，複製網址列上的網址。
+2. 網址開頭要有 `https://`，結尾不要加斜線。例如 `https://你的名稱.workers.dev`。
+3. 貼上後再依畫面貼上 Cloudflare 的鑰匙。網址與鑰匙只存在這支手機，不要寫進程式檔。
+
+之後若要改網址，再點一次這個程式，選「重新填網站網址」。
+
+小工具的 Parameter 沒填時，顯示自己的預算。有新增分頁時，填那個分頁的名稱就能改看那一份。也可以填「扣款」「動態」或「投資」。
+
+## 開發指南
+
+- **前端**：Svelte 5、TypeScript、Tailwind CSS 4、shadcn-svelte
+- **後端**：Cloudflare Workers、Hono、D1、Access、Browser Run、Workers AI、Cron Triggers、Queues
+
+本機開發見[進階部署與更新](docs/005-deployment.md#本機開發)，架構與開發約定見 [AGENTS.md](AGENTS.md)。
+
+## 安全機制
+
+- **登入保護**：網站透過 Cloudflare Access 限制存取，只有獲授權的使用者能登入。
+- **帳密加密**：連接器帳密以 AES-GCM 加密後儲存，資料庫不保存明文帳密。
+- **資料移除**：「解除連結」會刪除帳密與登入狀態並停止同步。也可一併刪除該來源已同步的資料，刪除後無法復原。
+- **AI 助理**：連線後具有與網頁版相同的存取權限，查詢結果會傳送至該 AI 服務。
+- **金鑰管理**：目前不支援金鑰輪替，刪除或更換加密金鑰後需重新設定所有連接器。
+
+## 支持這個專案
+
+「不用記帳」完全免費開源。
+
+如果這個專案幫你省下了記帳的時間，歡迎給個 Star、回報問題或提交 PR，也可以請我喝杯咖啡，支持我持續開發與維護。
+
+[![請我喝杯咖啡](images/sponsor.svg)](https://tedlin1993.github.io/all-set-tw/sponsor/)
+
+聯絡信箱：`contact@tedlinweb.uk`
+
+## 免責聲明
+
+本程式僅供個人研究與自用，未與臺灣集中保管結算所、財政部、金融監督管理委員會、各銀行或任何金融機構合作，亦未獲前述機構授權或背書。本程式所呈現之資料以您自行提供之憑證取得，作者不保證資料之即時性、正確性與完整性，亦不對因使用本程式所產生之任何直接或間接損失負責。請勿將本程式用於任何商業用途。
+
+## License
+
+本專案採用 [MIT License](LICENSE)，並保留原專案的著作權與授權聲明。
+
+> 本專案以 [kevchentw/taiwan-fin-hub](https://github.com/kevchentw/taiwan-fin-hub) 為基礎發展而來。感謝原作者與貢獻者奠定專案基礎。

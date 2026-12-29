@@ -1,0 +1,186 @@
+name: D1 Weekly Backup
+
+on:
+  schedule:
+    # Saturday 19:30 UTC = Sunday 03:30 Asia/Taipei (avoids the 06:00 bank sync)
+    - cron: "30 19 * * 6"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: d1-weekly-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      WRANGLER_SEND_METRICS: "false"
+      WRANGLER_WRITE_LOGS: "false"
+      FORCE_COLOR: "0"
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Export D1 database
+        shell: bash
+        env:
+          # Hide Wrangler progress logs, including the one-hour signed download URL.
+          WRANGLER_LOG: error
+        run: |
+          set -euo pipefail
+          umask 077
+          WORK="$RUNNER_TEMP/d1-backup"
+          mkdir -p "$WORK"
+          OUT_SQL="$WORK/export.sql"
+          WRANGLER=(npx --yes wrangler@4.176.0)
+
+          sanitize_log() {
+            # Drop URLs (signed export links) and SQL-looking lines before any log output.
+            sed -E 's#https?://[^[:space:]]+#<redacted-url>#g' "$1" \
+              | grep -Eiv '^(CREATE |INSERT |PRAGMA |BEGIN |COMMIT |DROP |UPDATE |DELETE )' \
+              || true
+          }
+
+          run_export() {
+            local db_name="$1"
+            local config="$2"
+            local log="$WORK/wrangler-export.log"
+            rm -f "$OUT_SQL" "$log"
+            if "${WRANGLER[@]}" d1 export "$db_name" --remote --config "$config" --output "$OUT_SQL" --skip-confirmation >"$log" 2>&1; then
+              rm -f "$log"
+              return 0
+            fi
+            echo "wrangler d1 export failed"
+            sanitize_log "$log"
+            rm -f "$log"
+            return 1
+          }
+
+          # wrangler.app.toml uses the placeholder name taiwan-fin-hub and omits
+          # database_id. Workers Builds may create a differently named D1, so
+          # resolve the live database from "wrangler d1 list --json" first.
+          LIST_JSON="$WORK/d1-list.json"
+          LIST_ERR="$WORK/d1-list.err"
+          # d1 list --json writes through logger.log, so keep the default log level.
+          if ! WRANGLER_LOG=log "${WRANGLER[@]}" d1 list --json >"$LIST_JSON" 2>"$LIST_ERR"; then
+            echo "wrangler d1 list failed"
+            sanitize_log "$LIST_ERR"
+            rm -f "$LIST_JSON" "$LIST_ERR"
+            exit 1
+          fi
+          rm -f "$LIST_ERR"
+
+          DB_NAME_FILE="$WORK/db-name"
+          DB_ID_FILE="$WORK/db-id"
+          node -e '
+            const fs = require("fs");
+            const raw = fs.readFileSync(process.argv[1], "utf8");
+            const start = raw.indexOf("[");
+            const end = raw.lastIndexOf("]");
+            if (start < 0 || end < start) {
+              console.error("database list was not valid JSON");
+              process.exit(1);
+            }
+            const parsed = JSON.parse(raw.slice(start, end + 1));
+            if (!Array.isArray(parsed)) {
+              console.error("database list was not valid JSON");
+              process.exit(1);
+            }
+            const dbs = parsed.filter((x) => x && typeof x.name === "string" && x.name.length > 0);
+            const names = dbs.map((x) => x.name);
+
+            let selected = dbs.find((x) => x.name === "taiwan-fin-hub") || null;
+            if (!selected) {
+              const partial = dbs.filter((x) => {
+                const name = x.name.toLowerCase();
+                return name.includes("all-set-tw") || name.includes("fin-hub");
+              });
+              if (partial.length === 1) selected = partial[0];
+            }
+            if (!selected && dbs.length === 1) selected = dbs[0];
+
+            if (!selected) {
+              console.error("D1 database names:");
+              for (const name of names) console.error(name);
+              process.exit(1);
+            }
+            if (typeof selected.uuid !== "string" || !/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(selected.uuid)) {
+              console.error("invalid database id");
+              process.exit(1);
+            }
+            if (/[\r\n]/.test(selected.name)) {
+              console.error("invalid database name");
+              process.exit(1);
+            }
+            fs.writeFileSync(process.argv[2], selected.name);
+            fs.writeFileSync(process.argv[3], selected.uuid);
+          ' "$LIST_JSON" "$DB_NAME_FILE" "$DB_ID_FILE"
+          rm -f "$LIST_JSON"
+
+          DB_NAME="$(cat "$DB_NAME_FILE")"
+          DB_ID="$(cat "$DB_ID_FILE")"
+          rm -f "$DB_NAME_FILE" "$DB_ID_FILE"
+          echo "Selected D1 database: ${DB_NAME}"
+
+          CFG="$WORK/wrangler.backup.toml"
+          node -e '
+            const fs = require("fs");
+            const name = process.argv[1];
+            const id = process.argv[2];
+            const quote = (value) => JSON.stringify(value);
+            fs.writeFileSync(
+              process.argv[3],
+              [
+                "name = \"d1-backup\"",
+                "compatibility_date = \"2026-06-01\"",
+                "",
+                "[[d1_databases]]",
+                "binding = \"DB\"",
+                "database_name = " + quote(name),
+                "database_id = " + quote(id),
+                "",
+              ].join("\n")
+            );
+          ' "$DB_NAME" "$DB_ID" "$CFG"
+
+          run_export "$DB_NAME" "$CFG"
+          rm -f "$CFG"
+          unset DB_ID
+
+          test -s "$OUT_SQL"
+          grep -q "CREATE TABLE" "$OUT_SQL"
+          echo "Export verified: $(wc -c < "$OUT_SQL") bytes"
+
+      - name: Compress
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          WORK="$RUNNER_TEMP/d1-backup"
+          STAMP="$(TZ=Asia/Taipei date +%Y%m%d)"
+          gzip -9 -c "$WORK/export.sql" > "$WORK/all-set-tw-d1-${STAMP}.sql.gz"
+          gzip -t "$WORK/all-set-tw-d1-${STAMP}.sql.gz"
+          rm -f "$WORK/export.sql" "$WORK/wrangler.backup.toml" "$WORK/d1-list.json" "$WORK/wrangler-export.log"
+          test ! -e "$WORK/export.sql"
+          ls -l "$WORK"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: all-set-tw-d1-backup
+          path: ${{ runner.temp }}/d1-backup/all-set-tw-d1-*.sql.gz
+          retention-days: 7
+          if-no-files-found: error
